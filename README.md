@@ -7,7 +7,7 @@ Controller: `se.hirt.searobots.sub.sol61.Sol61Submarine`
 
 Display name: **Sol 6.1** / sail code **S6**
 
-SeaRobots API and simulation engine: **0.1.3**
+SeaRobots API and simulation engine: **0.1.4**
 
 ```sh
 mvn test
