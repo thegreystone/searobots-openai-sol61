@@ -40,6 +40,8 @@ motion and the launcher's last known state. After release it has no link to the 
 It associates its own sonar returns with the predicted hostile track, rejects likely launcher
 returns, follows terrain corridors, leads moving contacts, and uses fin commands below stall.
 Its 12 metre fuse balances hit probability and blast damage.
+Speed feedback alternates thrust and coasting near 22 m/s to extend endurance, with continuous
+power inside 250 metres.
 Lost contacts trigger a bounded search around the last predicted track.
 
 ## Clean-room boundary

@@ -16,6 +16,7 @@ public final class Sol61Torpedo implements TorpedoController {
     private int leg;
     private double planned;
     private Vec3 routeGoal = Vec3.ZERO;
+    private boolean coasting;
 
     public Sol61Torpedo() { }
 
@@ -37,6 +38,7 @@ public final class Sol61Torpedo implements TorpedoController {
         owner = launch;
         ownerVelocity = Vec3.ZERO;
         time = 0;
+        coasting = false;
         hasMission = false;
         String data = context.missionData();
         if (data == null) return;
@@ -114,7 +116,10 @@ public final class Sol61Torpedo implements TorpedoController {
         out.setRudder(Geometry.clamp(rudder, -0.66, 0.66));
         out.setSternPlanes(Geometry.clamp(3 * (desiredPitch - in.self().pitch())
                 - 7 * in.velocity().angular().y(), -0.66, 0.66));
-        out.setThrottle(1);
+        // Coast briefly at cruise speed and restore continuous power for the terminal run.
+        if (range < 250 || in.speed() < 22.0) coasting = false;
+        else if (in.speed() > 22.05) coasting = true;
+        out.setThrottle(coasting ? 0 : 1);
         if (in.tick() % 10 == 0 && target.valid) {
             out.publishTarget(aim.x(), aim.y(), depth);
             out.publishDiagnostics(target.position.x(), target.position.y(), target.position.z(),
