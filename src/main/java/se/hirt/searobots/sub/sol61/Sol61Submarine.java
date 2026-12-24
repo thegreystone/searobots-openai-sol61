@@ -74,7 +74,7 @@ public final class Sol61Submarine implements SubmarineController {
             speed = distance > 2600 ? 12 : 8;
             if (time - salvoStart > 150) shotsInSalvo = 0;
             boolean fresh = target.activeAge < 12 || (target.age < 2 && target.uncertainty < 350);
-            boolean viable = fresh && distance > 300 && distance < 2900 && t < 185;
+            boolean viable = fresh && distance > 300 && distance < 3600 && t < 220;
             double bearing = Geometry.bearing(self, intercept);
             if (viable) {
                 out.publishFiringSolution(new FiringSolution(target.position.x(), target.position.y(),

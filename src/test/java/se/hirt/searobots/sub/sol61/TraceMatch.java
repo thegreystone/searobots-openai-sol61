@@ -38,7 +38,7 @@ public final class TraceMatch {
                     for (var sub : s) {
                         var p = sub.pose().position();
                         var enemy = s.get(1 - sub.id()).pose().position();
-                        double error = sub.contactEstimates().isEmpty() ? -1
+                        double error = sub.id() != slot || sub.contactEstimates().isEmpty() ? -1
                                 : Math.hypot(sub.contactEstimates().getFirst().x() - enemy.x(),
                                         sub.contactEstimates().getFirst().y() - enemy.y());
                         subs.printf(Locale.ROOT, "%.1f,%d,%.1f,%.1f,%.1f,%.3f,%.2f,%d,%d,%s,%.1f,%.1f%n",
@@ -47,6 +47,8 @@ public final class TraceMatch {
                                 p.z() - world.terrain().elevationAt(p.x(), p.y()));
                     }
                     for (var torp : t) {
+                        // Guidance estimates are private: diagnostics belong to our own weapons only.
+                        if (torp.ownerId() != slot) continue;
                         var p = torp.pose().position();
                         var enemy = s.get(1 - torp.ownerId()).pose().position();
                         double range = p.distanceTo(enemy);
