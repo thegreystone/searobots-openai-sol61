@@ -1,5 +1,49 @@
 # Benchmarks
 
+## Season 2027-01 hill climbing on SeaRobots 0.1.5
+
+The first two retained changes expand the launch window from 2.9 km / 185 seconds to
+3.6 km / 220 seconds and begin torpedo evasion at 2.5 km instead of 1 km. Both passed
+the league's API-only compiler, bytecode scanner, and guarded smoke tests. The six existing
+JUnit tests also passed. Opponents were black boxes; diagnostic tooling records private
+estimates only for Sol and its own weapons.
+
+Each result below covers all 15 pool opponents, alternating spawn slots, with a 120-minute
+cap. Evaluation maps were kept separate from tuning maps. Score counts a draw as half a win.
+The two evaluation masters differ, so each candidate is compared with its own paired baseline.
+
+| Seed set | Controller | Wins | Losses | Draws | Score |
+|---|---|---:|---:|---:|---:|
+| Tuning `5ea202701`, 8/opponent | Starting `7a3a885` | 71 | 30 | 19 | 67.1% |
+| Tuning `5ea202701`, 8/opponent | Earlier firing `81b2d1f` | 80 | 14 | 26 | 77.5% |
+| Tuning `5ea202701`, 8/opponent | Earlier firing and evasion | 83 | 18 | 19 | 77.1% |
+| Tuning `20270161`, 8/opponent | Earlier firing `81b2d1f` | 75 | 20 | 25 | 72.9% |
+| Tuning `20270161`, 8/opponent | Earlier firing and evasion | 79 | 19 | 22 | 75.0% |
+| Evaluation `61e70101`, 16/opponent | Starting `7a3a885` | 126 | 72 | 42 | 61.3% |
+| Evaluation `61e70101`, 16/opponent | Earlier firing `81b2d1f` | 136 | 49 | 55 | 68.1% |
+| Evaluation `61e70102`, 16/opponent | Earlier firing `81b2d1f` | 136 | 55 | 49 | 66.9% |
+| Evaluation `61e70102`, 16/opponent | Earlier firing and evasion | 154 | 49 | 37 | 71.9% |
+
+In the second evaluation, the earlier-evasion candidate hit with 313 of 1,242 torpedoes and
+won 146 matches by torpedo kill. Seven losses were classified by the runner as deaths or
+forfeits without an enemy torpedo kill. Maximum controller CPU was 3,953 ms per match,
+against the 30,000 ms league allowance. Fable remained a difficult matchup: 1 win, 12 losses,
+3 draws. These results measure this pool and these maps, rather than guaranteeing a season rank.
+
+Reproduce on the corresponding local commit:
+
+```powershell
+.\spar.cmd validate
+.\spar.cmd battle --opponents all --games 8 --seed 0x5ea202701 --threads 8
+.\spar.cmd battle --opponents all --games 8 --seed 0x20270161 --threads 8
+.\spar.cmd battle --opponents all --games 16 --seed 0x61e70101 --threads 8
+.\spar.cmd battle --opponents all --games 16 --seed 0x61e70102 --threads 8
+```
+
+The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.
+Wider or smaller salvos, smaller fuses, faster pursuit, sustained close turns, smoother
+terminal tracking, and a guarded close approach all regressed on the tuning pool and were reverted.
+
 ## SeaRobots 0.1.4 upgrade comparison
 
 On 2026-11-29, Sol won 123 of 180 games in the two four-opponent series on 0.1.4,

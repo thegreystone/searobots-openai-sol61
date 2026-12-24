@@ -111,7 +111,7 @@ public final class Sol61Submarine implements SubmarineController {
 
         SonarContact threat = null;
         for (SonarContact c : in.activeSonarReturns()) {
-            if (c.classification() != Classification.TORPEDO || !(c.range() > 0) || c.range() > 1000) continue;
+            if (c.classification() != Classification.TORPEDO || !(c.range() > 0) || c.range() > 2500) continue;
             // The newly ejected weapon is expected in the bow arc for the first seconds.
             if (time - lastShot < 18 && Math.abs(Geometry.angle(c.bearing() - in.self().pose().heading())) < 0.9) continue;
             if (threat == null || c.range() < threat.range()) threat = c;

@@ -7,7 +7,7 @@ Controller: `se.hirt.searobots.sub.sol61.Sol61Submarine`
 
 Display name: **Sol 6.1** / sail code **S6**
 
-SeaRobots API and simulation engine: **0.1.4**
+SeaRobots API and simulation engine: **0.1.5**
 
 ```sh
 mvn test
@@ -26,8 +26,9 @@ and draw replays under `target/replays/`; open one with
 The submarine actively acquires contacts, filters ranged observations into bounded position
 and velocity estimates, and predicts a moving intercept. Recent active fixes take precedence
 over correlated, uncertain passive ranges. It fires salvos of up to four torpedoes, spaced
-1.2 seconds apart, when the estimated powered intercept fits the torpedo's endurance, then
-opens the range. Escape courses persist long enough to build speed. Ordered navigation
+1.2 seconds apart, within 3.6 km and a 220-second estimated intercept, then opens the range.
+Torpedo contacts within 2.5 km trigger an escape course that persists long enough to build
+speed. Ordered navigation
 objectives are supported.
 
 Navigation combines public API terrain corridors with curved course projections, depth
