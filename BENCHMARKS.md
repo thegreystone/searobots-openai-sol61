@@ -29,6 +29,8 @@ The evaluation masters differ, so each candidate is compared with its own paired
 | Tuning `20270161`, 8/opponent | Cruise control | 89 | 15 | 16 | 80.8% |
 | Evaluation `61e70103`, 16/opponent | Earlier firing and evasion `b3690e7` | 166 | 48 | 26 | 74.6% |
 | Evaluation `61e70103`, 16/opponent | Cruise control | 175 | 38 | 27 | 78.5% |
+| Overall `61e70104`, 16/opponent | Starting `7a3a885` | 133 | 62 | 45 | 64.8% |
+| Overall `61e70104`, 16/opponent | Retained controller `8588285` | 162 | 32 | 46 | 77.1% |
 
 In the second evaluation, the earlier-evasion candidate hit with 313 of 1,242 torpedoes and
 won 146 matches by torpedo kill. Seven losses were classified by the runner as deaths or
@@ -42,6 +44,12 @@ classified as deaths without an enemy torpedo kill. Restoring continuous power i
 or waiting until 50 m, scored below the selected 250 m setting on tuning maps. A fuel-reserve
 condition also scored below the simpler speed controller.
 
+The overall comparison froze the starting and retained controllers before running a fourth
+unused evaluation master. Across 240 paired fixtures, the retained controller gained 29 wins,
+lost 30 fewer matches, and drew once more: a 12.3 percentage point score improvement.
+Maximum controller CPU was 4,187 ms, with an average of 845 ms per match. Both artifacts
+were compiled against the same 0.1.5 API and ran with league limits.
+
 Reproduce on the corresponding local commit:
 
 ```powershell
@@ -51,6 +59,7 @@ Reproduce on the corresponding local commit:
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70101 --threads 8
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70102 --threads 8
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70103 --threads 8
+.\spar.cmd battle --opponents all --games 16 --seed 0x61e70104 --threads 8
 ```
 
 The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.
