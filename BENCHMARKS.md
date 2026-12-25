@@ -9,7 +9,8 @@ power inside 250 m. A fourth reduces cruise fin limits beyond 1 km, retaining fu
 for sharp turns, full planes for terrain climbs, and full limits inside 1 km. A fifth keeps
 distant weapon alerts active during the 18 seconds after a launch, suppressing only bow echoes
 inside 1 km. A sixth estimates vertical motion from active fixes inside 700 m, bounded to
-3 m/s with a 12-second decay, and adds up to six seconds of depth lead. The retained controllers passed
+3 m/s with a 12-second decay, and adds up to six seconds of depth lead. A seventh narrows the
+cruise band to 22.0–22.01 m/s. The retained controllers passed
 the league's API-only compiler, bytecode scanner, and guarded smoke tests. The six existing
 JUnit tests also passed. Opponents were black boxes; diagnostic tooling records private
 estimates only for Sol and its own weapons.
@@ -50,6 +51,11 @@ The evaluation masters differ, so each candidate is compared with its own paired
 | Evaluation `61e70109`, 32/opponent | Vertical motion | 363 | 54 | 63 | 82.2% |
 | Overall `61e7010e`, 32/opponent | Starting `7a3a885` | 271 | 121 | 88 | 65.6% |
 | Overall `61e7010e`, 32/opponent | Vertical motion `45a1ca7` | 362 | 59 | 59 | 81.6% |
+| Replication `61e7010f`, 64/opponent | Distant alerts `e3430b3` | 694 | 130 | 136 | 79.4% |
+| Replication `61e7010f`, 64/opponent | Vertical motion `45a1ca7` | 706 | 130 | 124 | 80.0% |
+| Tuning two masters, 240 fixtures | Narrower cruise band | 183 | 20 | 37 | 84.0% |
+| Evaluation `61e7010a`, 16/opponent | Vertical motion `45a1ca7` | 176 | 35 | 29 | 79.4% |
+| Evaluation `61e7010a`, 16/opponent | Narrower cruise band | 185 | 25 | 30 | 83.3% |
 
 In the second evaluation, the earlier-evasion candidate hit with 313 of 1,242 torpedoes and
 won 146 matches by torpedo kill. Seven losses were classified by the runner as deaths or
@@ -104,7 +110,7 @@ original masters. On 480 fresh fixtures it gained five wins, lost six fewer game
 once more: a 1.15 percentage point score improvement. Hits increased from 751/2,492 to
 782/2,469, and torpedo kills from 341 to 346. Of the pairs, 38 improved, 25 worsened, and
 417 stayed the same. The incremental effect remains uncertain: its paired bootstrap 95%
-interval was -1.0 to 3.3 percentage points. Further fresh-map verification continues.
+interval was -1.0 to 3.3 percentage points.
 
 That candidate recorded one boundary forfeit loss and one win by opponent boundary forfeit.
 Its 63 draws comprised 33 mutual kills and 30 timeouts, with three losses without an enemy
@@ -123,6 +129,23 @@ forfeit, and one win by opponent CPU forfeit. Its 59 draws comprised 35 mutual k
 24 timeouts; three losses occurred without an enemy torpedo kill. This establishes the
 combined improvement on another map set; it does not isolate the sixth change's effect.
 
+The larger vertical-motion replication covered 960 paired fixtures on `61e7010f`. It
+gained 12 wins with unchanged losses and 12 fewer draws, a 0.625 percentage point score
+improvement. Combining the two preselected evaluation sets gives 1,069 wins, 184 losses,
+187 draws versus 1,052 wins, 190 losses, 198 draws: a 0.80 percentage point score gain
+across 1,440 fixtures. Its paired bootstrap 95% interval is -0.5 to 2.1 percentage points,
+so the incremental effect remains uncertain despite both sets improving.
+
+Narrowing the cruise band improved the two tuning masters by 1.46 score points. On fresh
+master `61e7010a`, it gained nine wins, lost ten fewer matches, and drew once more: a
+3.96 percentage point score gain. Of the pairs, 23 improved, 12 worsened, and 205 stayed
+the same; the paired bootstrap 95% interval was 0.8 to 7.1 percentage points. Hits rose
+from 362/1,238 to 410/1,192 and torpedo kills from 164 to 176. All 15 opponent series
+scored above 50% on this set. There were no forfeits on either side, and no losses
+without an enemy torpedo kill. The 30 draws comprised 17 mutual kills and 13 timeouts.
+Maximum controller CPU was 3,921 ms, averaging 697 ms per match. The exact selected
+source passed league preflight and all six JUnit tests.
+
 Reproduce on the corresponding local commit:
 
 ```powershell
@@ -139,6 +162,8 @@ Reproduce on the corresponding local commit:
 .\spar.cmd battle --opponents all --games 32 --seed 0x61e70107 --threads 2
 .\spar.cmd battle --opponents all --games 32 --seed 0x61e70109 --threads 4
 .\spar.cmd battle --opponents all --games 32 --seed 0x61e7010e --threads 4
+.\spar.cmd battle --opponents all --games 64 --seed 0x61e7010f --threads 4
+.\spar.cmd battle --opponents all --games 16 --seed 0x61e7010a --threads 4
 ```
 
 The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.

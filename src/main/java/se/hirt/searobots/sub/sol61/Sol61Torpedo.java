@@ -123,7 +123,7 @@ public final class Sol61Torpedo implements TorpedoController {
                 - 7 * in.velocity().angular().y(), -planesLimit, planesLimit));
         // Coast briefly at cruise speed and restore continuous power for the terminal run.
         if (range < 250 || in.speed() < 22.0) coasting = false;
-        else if (in.speed() > 22.05) coasting = true;
+        else if (in.speed() > 22.01) coasting = true;
         out.setThrottle(coasting ? 0 : 1);
         if (in.tick() % 10 == 0 && target.valid) {
             out.publishTarget(aim.x(), aim.y(), depth);

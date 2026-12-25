@@ -41,8 +41,8 @@ motion and the launcher's last known state. After release it has no link to the 
 It associates its own sonar returns with the predicted hostile track, rejects likely launcher
 returns, follows terrain corridors, leads moving contacts, and uses fin commands below stall.
 Its 12 metre fuse balances hit probability and blast damage.
-Speed feedback alternates thrust and coasting near 22 m/s to extend endurance, with continuous
-power inside 250 metres.
+Speed feedback restores thrust below 22.0 m/s and coasts above 22.01 m/s to extend endurance,
+with continuous power inside 250 metres.
 Beyond 1 km, smaller fin limits reduce cruise drag, with full rudder authority for sharp
 turns and full plane authority for terrain climbs. Full limits return inside 1 km.
 Close active fixes also estimate bounded vertical motion, adding up to six seconds of
