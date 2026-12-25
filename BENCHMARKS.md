@@ -8,7 +8,8 @@ torpedo cruise control: thrust below 22.0 m/s, coasting above 22.05 m/s, and con
 power inside 250 m. A fourth reduces cruise fin limits beyond 1 km, retaining full rudder
 for sharp turns, full planes for terrain climbs, and full limits inside 1 km. A fifth keeps
 distant weapon alerts active during the 18 seconds after a launch, suppressing only bow echoes
-inside 1 km. The retained controllers passed
+inside 1 km. A sixth estimates vertical motion from active fixes inside 700 m, bounded to
+3 m/s with a 12-second decay, and adds up to six seconds of depth lead. The retained controllers passed
 the league's API-only compiler, bytecode scanner, and guarded smoke tests. The six existing
 JUnit tests also passed. Opponents were black boxes; diagnostic tooling records private
 estimates only for Sol and its own weapons.
@@ -44,6 +45,9 @@ The evaluation masters differ, so each candidate is compared with its own paired
 | Tuning two masters, 240 fixtures | Distant alerts after launch | 183 | 28 | 29 | 82.3% |
 | Evaluation `61e70108`, 16/opponent | Gentler steering `3edb8ca` | 170 | 38 | 32 | 77.5% |
 | Evaluation `61e70108`, 16/opponent | Distant alerts after launch | 176 | 37 | 27 | 79.0% |
+| Tuning two masters, 240 fixtures | Vertical motion | 182 | 26 | 32 | 82.5% |
+| Evaluation `61e70109`, 32/opponent | Distant alerts `e3430b3` | 358 | 60 | 62 | 81.0% |
+| Evaluation `61e70109`, 32/opponent | Vertical motion | 363 | 54 | 63 | 82.2% |
 
 In the second evaluation, the earlier-evasion candidate hit with 313 of 1,242 torpedoes and
 won 146 matches by torpedo kill. Seven losses were classified by the runner as deaths or
@@ -93,6 +97,18 @@ In that larger comparison, hits rose from 658/2,182 to 716/2,466 and torpedo kil
 Its 77 draws comprised 42 mutual kills and 35 timeouts, with two losses without an enemy
 torpedo kill. Maximum controller CPU was 6,390 ms, averaging 826 ms per match.
 
+Vertical-motion tuning gained 0.21 score points over the alert controller across the two
+original masters. On 480 fresh fixtures it gained five wins, lost six fewer games, and drew
+once more: a 1.15 percentage point score improvement. Hits increased from 751/2,492 to
+782/2,469, and torpedo kills from 341 to 346. Of the pairs, 38 improved, 25 worsened, and
+417 stayed the same. The incremental effect remains uncertain: its paired bootstrap 95%
+interval was -1.0 to 3.3 percentage points. Further fresh-map verification continues.
+
+That candidate recorded one boundary forfeit loss and one win by opponent boundary forfeit.
+Its 63 draws comprised 33 mutual kills and 30 timeouts, with three losses without an enemy
+torpedo kill. Maximum controller CPU was 3,984 ms, averaging 790 ms per match. League
+preflight and all six JUnit tests passed on the exact evaluated source snapshot.
+
 Reproduce on the corresponding local commit:
 
 ```powershell
@@ -107,6 +123,7 @@ Reproduce on the corresponding local commit:
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70106 --threads 4
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70108 --threads 4
 .\spar.cmd battle --opponents all --games 32 --seed 0x61e70107 --threads 2
+.\spar.cmd battle --opponents all --games 32 --seed 0x61e70109 --threads 4
 ```
 
 The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.

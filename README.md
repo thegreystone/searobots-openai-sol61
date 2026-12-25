@@ -45,6 +45,8 @@ Speed feedback alternates thrust and coasting near 22 m/s to extend endurance, w
 power inside 250 metres.
 Beyond 1 km, smaller fin limits reduce cruise drag, with full rudder authority for sharp
 turns and full plane authority for terrain climbs. Full limits return inside 1 km.
+Close active fixes also estimate bounded vertical motion, adding up to six seconds of
+depth lead against diving or climbing targets.
 Lost contacts trigger a bounded search around the last predicted track.
 
 ## Clean-room boundary

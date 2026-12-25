@@ -76,6 +76,7 @@ public final class Sol61Torpedo implements TorpedoController {
             double lead = Geometry.interceptTime(target.position.subtract(p), target.velocity.subtract(current), 22.5);
             lead = Math.min(100, lead);
             aim = target.position.add(target.velocity.subtract(current).scale(lead));
+            aim = new Vec3(aim.x(), aim.y(), aim.z() + target.verticalSpeed * Math.min(6, lead));
             range = p.horizontalDistanceTo(target.position);
             // Unknown movement grows into a bounded search, never an orbit around the launcher.
             if (target.age > 18) {
