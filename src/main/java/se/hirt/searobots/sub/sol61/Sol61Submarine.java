@@ -138,7 +138,8 @@ public final class Sol61Submarine implements SubmarineController {
         SonarContact best = null;
         double bestScore = Double.POSITIVE_INFINITY;
         for (SonarContact c : contacts) {
-            if (c.classification() == Classification.TORPEDO || c.estimatedSpeed() > 18) continue;
+            if (c.classification() == Classification.TORPEDO) continue;
+            if (c.estimatedSpeed() > 18 && (!c.isActive() || c.classification() == Classification.UNKNOWN)) continue;
             double score = c.classification() == Classification.UNKNOWN ? 500 : 0;
             if (target.valid && target.age < 60 && c.range() > 0) {
                 Vec3 p = new Vec3(self.x() + Math.sin(c.bearing()) * c.range(),

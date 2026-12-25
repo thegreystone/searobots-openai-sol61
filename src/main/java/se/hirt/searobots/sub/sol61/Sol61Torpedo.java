@@ -138,7 +138,8 @@ public final class Sol61Torpedo implements TorpedoController {
         double bestScore = Double.POSITIVE_INFINITY;
         Vec3 predictedOwner = owner.add(ownerVelocity.scale(Math.min(time, 25)));
         for (SonarContact c : contacts) {
-            if (c.classification() == Classification.TORPEDO || c.estimatedSpeed() > 18 || !(c.range() > 0)) continue;
+            if (c.classification() == Classification.TORPEDO || !(c.range() > 0)) continue;
+            if (c.estimatedSpeed() > 18 && (!c.isActive() || c.classification() == Classification.UNKNOWN)) continue;
             double z = Double.isFinite(c.estimatedDepth()) ? c.estimatedDepth() : target.valid ? target.position.z() : p.z();
             double r = Math.sqrt(Math.max(1, c.range() * c.range() - (z - p.z()) * (z - p.z())));
             Vec3 measured = new Vec3(p.x() + Math.sin(c.bearing()) * r, p.y() + Math.cos(c.bearing()) * r, z);
