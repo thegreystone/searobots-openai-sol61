@@ -48,6 +48,8 @@ The evaluation masters differ, so each candidate is compared with its own paired
 | Tuning two masters, 240 fixtures | Vertical motion | 182 | 26 | 32 | 82.5% |
 | Evaluation `61e70109`, 32/opponent | Distant alerts `e3430b3` | 358 | 60 | 62 | 81.0% |
 | Evaluation `61e70109`, 32/opponent | Vertical motion | 363 | 54 | 63 | 82.2% |
+| Overall `61e7010e`, 32/opponent | Starting `7a3a885` | 271 | 121 | 88 | 65.6% |
+| Overall `61e7010e`, 32/opponent | Vertical motion `45a1ca7` | 362 | 59 | 59 | 81.6% |
 
 In the second evaluation, the earlier-evasion candidate hit with 313 of 1,242 torpedoes and
 won 146 matches by torpedo kill. Seven losses were classified by the runner as deaths or
@@ -109,6 +111,18 @@ Its 63 draws comprised 33 mutual kills and 30 timeouts, with three losses withou
 torpedo kill. Maximum controller CPU was 3,984 ms, averaging 790 ms per match. League
 preflight and all six JUnit tests passed on the exact evaluated source snapshot.
 
+Another 480-fixture comparison froze the six-change controller `45a1ca7` against the
+starting controller on master `61e7010e`. It gained 91 wins, lost 62 fewer games, and drew
+29 fewer: a 15.94 percentage point score improvement. Of the pairs, 125 improved, 25
+worsened, and 330 stayed the same. The paired bootstrap 95% interval was 12.8 to 19.2
+percentage points. Hits increased from 664/2,151 to 759/2,476 and torpedo kills from
+241 to 334. Maximum controller CPU was 3,453 ms, averaging 760 ms per match.
+
+That comparison included one own boundary forfeit loss, two wins by opponent boundary
+forfeit, and one win by opponent CPU forfeit. Its 59 draws comprised 35 mutual kills and
+24 timeouts; three losses occurred without an enemy torpedo kill. This establishes the
+combined improvement on another map set; it does not isolate the sixth change's effect.
+
 Reproduce on the corresponding local commit:
 
 ```powershell
@@ -124,6 +138,7 @@ Reproduce on the corresponding local commit:
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70108 --threads 4
 .\spar.cmd battle --opponents all --games 32 --seed 0x61e70107 --threads 2
 .\spar.cmd battle --opponents all --games 32 --seed 0x61e70109 --threads 4
+.\spar.cmd battle --opponents all --games 32 --seed 0x61e7010e --threads 4
 ```
 
 The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.
