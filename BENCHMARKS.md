@@ -38,6 +38,8 @@ The evaluation masters differ, so each candidate is compared with its own paired
 | Tuning three masters, 480 fixtures | Gentler cruise steering | 357 | 64 | 59 | 80.5% |
 | Evaluation `61e70106`, 16/opponent | Cruise control `8588285` | 168 | 43 | 29 | 76.0% |
 | Evaluation `61e70106`, 16/opponent | Gentler cruise steering | 173 | 35 | 32 | 78.8% |
+| Overall `61e70107`, 32/opponent | Starting `7a3a885` | 264 | 129 | 87 | 64.1% |
+| Overall `61e70107`, 32/opponent | Gentler steering `3edb8ca` | 335 | 68 | 77 | 77.8% |
 | Tuning two masters, 240 fixtures | Gentler steering `3edb8ca` | 179 | 29 | 32 | 81.3% |
 | Tuning two masters, 240 fixtures | Distant alerts after launch | 183 | 28 | 29 | 82.3% |
 | Evaluation `61e70108`, 16/opponent | Gentler steering `3edb8ca` | 170 | 38 | 32 | 77.5% |
@@ -79,6 +81,18 @@ despite hits falling from 356/1,220 to 355/1,228. There were no forfeits on eith
 the 27 draws comprised 14 mutual kills and 13 timeouts. Two losses occurred without an
 enemy torpedo kill. Maximum controller CPU was 3,281 ms, averaging 689 ms per match.
 
+A larger overall comparison froze `3edb8ca` and the starting controller on 480 fresh paired
+fixtures. The four-change artifact gained 71 wins, lost 61 fewer games, and drew ten fewer:
+a 13.75 percentage point score improvement. Of the pairs, 121 improved, 39 worsened, and
+320 stayed the same. A paired bootstrap within each opponent, with 10,000 replicates,
+gave a 95% interval of 10.6 to 16.9 percentage points for these maps and this fixed pool.
+The fifth change was evaluated separately on master `61e70108`.
+
+In that larger comparison, hits rose from 658/2,182 to 716/2,466 and torpedo kills from
+235 to 309. The improved artifact had no forfeits; two wins came by opponent forfeit.
+Its 77 draws comprised 42 mutual kills and 35 timeouts, with two losses without an enemy
+torpedo kill. Maximum controller CPU was 6,390 ms, averaging 826 ms per match.
+
 Reproduce on the corresponding local commit:
 
 ```powershell
@@ -92,6 +106,7 @@ Reproduce on the corresponding local commit:
 .\spar.cmd battle --opponents all --games 16 --seed 0x20270162 --threads 4
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70106 --threads 4
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70108 --threads 4
+.\spar.cmd battle --opponents all --games 32 --seed 0x61e70107 --threads 2
 ```
 
 The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.
