@@ -29,7 +29,7 @@ public final class Sol61Submarine implements SubmarineController {
         time = 0;
         lastShot = salvoStart = -1000;
         shotsInSalvo = patrolIndex = objectiveIndex = 0;
-        evadeUntil = 0;
+        evadeUntil = evadeHeading = 0;
         patrol = null;
         objectives = List.of();
     }
@@ -113,7 +113,8 @@ public final class Sol61Submarine implements SubmarineController {
         for (SonarContact c : in.activeSonarReturns()) {
             if (c.classification() != Classification.TORPEDO || !(c.range() > 0) || c.range() > 2500) continue;
             // The newly ejected weapon is expected in the bow arc for the first seconds.
-            if (time - lastShot < 18 && Math.abs(Geometry.angle(c.bearing() - in.self().pose().heading())) < 0.9) continue;
+            if (time - lastShot < 18 && c.range() < 1000
+                    && Math.abs(Geometry.angle(c.bearing() - in.self().pose().heading())) < 0.9) continue;
             if (threat == null || c.range() < threat.range()) threat = c;
         }
         if (threat != null && time > evadeUntil) {

@@ -34,6 +34,7 @@ public final class Sol61Torpedo implements TorpedoController {
         route = List.of();
         leg = 0;
         planned = -100;
+        routeGoal = Vec3.ZERO;
         launch = context.launchPosition();
         owner = launch;
         ownerVelocity = Vec3.ZERO;

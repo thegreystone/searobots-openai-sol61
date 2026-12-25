@@ -28,7 +28,8 @@ and velocity estimates, and predicts a moving intercept. Recent active fixes tak
 over correlated, uncertain passive ranges. It fires salvos of up to four torpedoes, spaced
 1.2 seconds apart, within 3.6 km and a 220-second estimated intercept, then opens the range.
 Torpedo contacts within 2.5 km trigger an escape course that persists long enough to build
-speed. Ordered navigation
+speed. Following a launch, the bow-echo filter applies only inside 1 km, leaving farther
+weapon alerts active. Ordered navigation
 objectives are supported.
 
 Navigation combines public API terrain corridors with curved course projections, depth

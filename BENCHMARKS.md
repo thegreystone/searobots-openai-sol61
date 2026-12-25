@@ -6,7 +6,9 @@ The first two retained changes expand the launch window from 2.9 km / 185 second
 3.6 km / 220 seconds and begin torpedo evasion at 2.5 km instead of 1 km. A third adds
 torpedo cruise control: thrust below 22.0 m/s, coasting above 22.05 m/s, and continuous
 power inside 250 m. A fourth reduces cruise fin limits beyond 1 km, retaining full rudder
-for sharp turns, full planes for terrain climbs, and full limits inside 1 km. The retained controllers passed
+for sharp turns, full planes for terrain climbs, and full limits inside 1 km. A fifth keeps
+distant weapon alerts active during the 18 seconds after a launch, suppressing only bow echoes
+inside 1 km. The retained controllers passed
 the league's API-only compiler, bytecode scanner, and guarded smoke tests. The six existing
 JUnit tests also passed. Opponents were black boxes; diagnostic tooling records private
 estimates only for Sol and its own weapons.
@@ -36,6 +38,10 @@ The evaluation masters differ, so each candidate is compared with its own paired
 | Tuning three masters, 480 fixtures | Gentler cruise steering | 357 | 64 | 59 | 80.5% |
 | Evaluation `61e70106`, 16/opponent | Cruise control `8588285` | 168 | 43 | 29 | 76.0% |
 | Evaluation `61e70106`, 16/opponent | Gentler cruise steering | 173 | 35 | 32 | 78.8% |
+| Tuning two masters, 240 fixtures | Gentler steering `3edb8ca` | 179 | 29 | 32 | 81.3% |
+| Tuning two masters, 240 fixtures | Distant alerts after launch | 183 | 28 | 29 | 82.3% |
+| Evaluation `61e70108`, 16/opponent | Gentler steering `3edb8ca` | 170 | 38 | 32 | 77.5% |
+| Evaluation `61e70108`, 16/opponent | Distant alerts after launch | 176 | 37 | 27 | 79.0% |
 
 In the second evaluation, the earlier-evasion candidate hit with 313 of 1,242 torpedoes and
 won 146 matches by torpedo kill. Seven losses were classified by the runner as deaths or
@@ -66,6 +72,13 @@ each side, both in games it scored as Sol wins. The candidate's maximum controll
 3,328 ms. A longer patrol interval improved tuning scores but regressed on evaluation
 master `61e70105` and was rejected.
 
+Restricting the bow-echo filter to nearby weapons improved both original tuning masters.
+On fresh evaluation master `61e70108`, it gained six wins, lost once fewer, and drew five
+fewer times, a 1.5 percentage point score improvement. Torpedo kills rose from 155 to 161
+despite hits falling from 356/1,220 to 355/1,228. There were no forfeits on either side;
+the 27 draws comprised 14 mutual kills and 13 timeouts. Two losses occurred without an
+enemy torpedo kill. Maximum controller CPU was 3,281 ms, averaging 689 ms per match.
+
 Reproduce on the corresponding local commit:
 
 ```powershell
@@ -78,6 +91,7 @@ Reproduce on the corresponding local commit:
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70104 --threads 8
 .\spar.cmd battle --opponents all --games 16 --seed 0x20270162 --threads 4
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70106 --threads 4
+.\spar.cmd battle --opponents all --games 16 --seed 0x61e70108 --threads 4
 ```
 
 The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.
