@@ -42,6 +42,8 @@ returns, follows terrain corridors, leads moving contacts, and uses fin commands
 Its 12 metre fuse balances hit probability and blast damage.
 Speed feedback alternates thrust and coasting near 22 m/s to extend endurance, with continuous
 power inside 250 metres.
+Beyond 1 km, smaller fin limits reduce cruise drag, with full rudder authority for sharp
+turns and full plane authority for terrain climbs. Full limits return inside 1 km.
 Lost contacts trigger a bounded search around the last predicted track.
 
 ## Clean-room boundary

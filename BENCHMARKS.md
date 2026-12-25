@@ -5,7 +5,8 @@
 The first two retained changes expand the launch window from 2.9 km / 185 seconds to
 3.6 km / 220 seconds and begin torpedo evasion at 2.5 km instead of 1 km. A third adds
 torpedo cruise control: thrust below 22.0 m/s, coasting above 22.05 m/s, and continuous
-power inside 250 m. The retained controllers passed
+power inside 250 m. A fourth reduces cruise fin limits beyond 1 km, retaining full rudder
+for sharp turns, full planes for terrain climbs, and full limits inside 1 km. The retained controllers passed
 the league's API-only compiler, bytecode scanner, and guarded smoke tests. The six existing
 JUnit tests also passed. Opponents were black boxes; diagnostic tooling records private
 estimates only for Sol and its own weapons.
@@ -31,6 +32,10 @@ The evaluation masters differ, so each candidate is compared with its own paired
 | Evaluation `61e70103`, 16/opponent | Cruise control | 175 | 38 | 27 | 78.5% |
 | Overall `61e70104`, 16/opponent | Starting `7a3a885` | 133 | 62 | 45 | 64.8% |
 | Overall `61e70104`, 16/opponent | Retained controller `8588285` | 162 | 32 | 46 | 77.1% |
+| Tuning three masters, 480 fixtures | Cruise control `8588285` | 349 | 64 | 67 | 79.7% |
+| Tuning three masters, 480 fixtures | Gentler cruise steering | 357 | 64 | 59 | 80.5% |
+| Evaluation `61e70106`, 16/opponent | Cruise control `8588285` | 168 | 43 | 29 | 76.0% |
+| Evaluation `61e70106`, 16/opponent | Gentler cruise steering | 173 | 35 | 32 | 78.8% |
 
 In the second evaluation, the earlier-evasion candidate hit with 313 of 1,242 torpedoes and
 won 146 matches by torpedo kill. Seven losses were classified by the runner as deaths or
@@ -49,6 +54,17 @@ unused evaluation master. Across 240 paired fixtures, the retained controller ga
 lost 30 fewer matches, and drew once more: a 12.3 percentage point score improvement.
 Maximum controller CPU was 4,187 ms, with an average of 845 ms per match. Both artifacts
 were compiled against the same 0.1.5 API and ran with league limits.
+The retained controller had no forfeits; one win came by opponent forfeit. Its 46 draws
+comprised 27 mutual kills and 19 timeouts.
+
+Steering tuning covered masters `5ea202701`, `20270161`, and `20270162`, with 8, 8, and
+16 games per opponent. The frozen steering candidate then gained five wins and lost eight
+fewer matches on evaluation master `61e70106`, a 2.7 percentage point score improvement.
+Hits rose from 344/1,246 to 364/1,241, and torpedo kills from 151 to 161. Both variants had
+six losses without an enemy torpedo kill. The runner recorded one boundary forfeit for
+each side, both in games it scored as Sol wins. The candidate's maximum controller CPU was
+3,328 ms. A longer patrol interval improved tuning scores but regressed on evaluation
+master `61e70105` and was rejected.
 
 Reproduce on the corresponding local commit:
 
@@ -60,6 +76,8 @@ Reproduce on the corresponding local commit:
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70102 --threads 8
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70103 --threads 8
 .\spar.cmd battle --opponents all --games 16 --seed 0x61e70104 --threads 8
+.\spar.cmd battle --opponents all --games 16 --seed 0x20270162 --threads 4
+.\spar.cmd battle --opponents all --games 16 --seed 0x61e70106 --threads 4
 ```
 
 The excluded `.hillclimb/JOURNAL.md` records discarded experiments and local run locations.

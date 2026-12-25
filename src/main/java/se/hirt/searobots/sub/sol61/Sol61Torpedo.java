@@ -110,12 +110,15 @@ public final class Sol61Torpedo implements TorpedoController {
             double h = in.self().heading() + Geometry.clamp(Geometry.angle(heading - in.self().heading()), -0.7, 0.7) * d / horizon;
             depth = Math.max(depth, terrain.elevationAt(p.x() + Math.sin(h) * d, p.y() + Math.cos(h) * d) + 28);
         }
+        boolean terrainClimb = depth > aim.z() + 2;
         depth = Math.min(-8, depth);
         double desiredPitch = Geometry.clamp(Math.atan2(depth - p.z(), Math.max(70, Math.min(220, range))), -0.6, 0.6) - 0.005;
         double rudder = 2.6 * Geometry.angle(heading - in.self().heading()) - 9 * in.velocity().angular().z();
-        out.setRudder(Geometry.clamp(rudder, -0.66, 0.66));
+        double rudderLimit = range > 1000 && Math.abs(Geometry.angle(heading - in.self().heading())) < 0.4 ? 0.30 : 0.66;
+        double planesLimit = range > 1000 && !terrainClimb ? 0.30 : 0.66;
+        out.setRudder(Geometry.clamp(rudder, -rudderLimit, rudderLimit));
         out.setSternPlanes(Geometry.clamp(3 * (desiredPitch - in.self().pitch())
-                - 7 * in.velocity().angular().y(), -0.66, 0.66));
+                - 7 * in.velocity().angular().y(), -planesLimit, planesLimit));
         // Coast briefly at cruise speed and restore continuous power for the terminal run.
         if (range < 250 || in.speed() < 22.0) coasting = false;
         else if (in.speed() > 22.05) coasting = true;
