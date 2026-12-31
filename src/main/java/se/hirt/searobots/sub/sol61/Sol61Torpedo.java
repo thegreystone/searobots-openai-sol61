@@ -16,6 +16,7 @@ public final class Sol61Torpedo implements TorpedoController {
     private int leg;
     private double planned;
     private Vec3 routeGoal = Vec3.ZERO;
+    private boolean coasting;
 
     public Sol61Torpedo() { }
 
@@ -33,10 +34,12 @@ public final class Sol61Torpedo implements TorpedoController {
         route = List.of();
         leg = 0;
         planned = -100;
+        routeGoal = Vec3.ZERO;
         launch = context.launchPosition();
         owner = launch;
         ownerVelocity = Vec3.ZERO;
         time = 0;
+        coasting = false;
         hasMission = false;
         String data = context.missionData();
         if (data == null) return;
@@ -73,6 +76,7 @@ public final class Sol61Torpedo implements TorpedoController {
             double lead = Geometry.interceptTime(target.position.subtract(p), target.velocity.subtract(current), 22.5);
             lead = Math.min(100, lead);
             aim = target.position.add(target.velocity.subtract(current).scale(lead));
+            aim = new Vec3(aim.x(), aim.y(), aim.z() + target.verticalSpeed * Math.min(6, lead));
             range = p.horizontalDistanceTo(target.position);
             // Unknown movement grows into a bounded search, never an orbit around the launcher.
             if (target.age > 18) {
@@ -108,13 +112,19 @@ public final class Sol61Torpedo implements TorpedoController {
             double h = in.self().heading() + Geometry.clamp(Geometry.angle(heading - in.self().heading()), -0.7, 0.7) * d / horizon;
             depth = Math.max(depth, terrain.elevationAt(p.x() + Math.sin(h) * d, p.y() + Math.cos(h) * d) + 28);
         }
+        boolean terrainClimb = depth > aim.z() + 2;
         depth = Math.min(-8, depth);
         double desiredPitch = Geometry.clamp(Math.atan2(depth - p.z(), Math.max(70, Math.min(220, range))), -0.6, 0.6) - 0.005;
         double rudder = 2.6 * Geometry.angle(heading - in.self().heading()) - 9 * in.velocity().angular().z();
-        out.setRudder(Geometry.clamp(rudder, -0.66, 0.66));
+        double rudderLimit = range > 1000 && Math.abs(Geometry.angle(heading - in.self().heading())) < 0.4 ? 0.30 : 0.66;
+        double planesLimit = range > 1000 && !terrainClimb ? 0.30 : 0.66;
+        out.setRudder(Geometry.clamp(rudder, -rudderLimit, rudderLimit));
         out.setSternPlanes(Geometry.clamp(3 * (desiredPitch - in.self().pitch())
-                - 7 * in.velocity().angular().y(), -0.66, 0.66));
-        out.setThrottle(1);
+                - 7 * in.velocity().angular().y(), -planesLimit, planesLimit));
+        // Coast briefly at cruise speed and restore continuous power for the terminal run.
+        if (range < 250 || in.speed() < 22.0) coasting = false;
+        else if (in.speed() > 22.01) coasting = true;
+        out.setThrottle(coasting ? 0 : 1);
         if (in.tick() % 10 == 0 && target.valid) {
             out.publishTarget(aim.x(), aim.y(), depth);
             out.publishDiagnostics(target.position.x(), target.position.y(), target.position.z(),
@@ -128,7 +138,8 @@ public final class Sol61Torpedo implements TorpedoController {
         double bestScore = Double.POSITIVE_INFINITY;
         Vec3 predictedOwner = owner.add(ownerVelocity.scale(Math.min(time, 25)));
         for (SonarContact c : contacts) {
-            if (c.classification() == Classification.TORPEDO || c.estimatedSpeed() > 18 || !(c.range() > 0)) continue;
+            if (c.classification() == Classification.TORPEDO || !(c.range() > 0)) continue;
+            if (c.estimatedSpeed() > 18 && (!c.isActive() || c.classification() == Classification.UNKNOWN)) continue;
             double z = Double.isFinite(c.estimatedDepth()) ? c.estimatedDepth() : target.valid ? target.position.z() : p.z();
             double r = Math.sqrt(Math.max(1, c.range() * c.range() - (z - p.z()) * (z - p.z())));
             Vec3 measured = new Vec3(p.x() + Math.sin(c.bearing()) * r, p.y() + Math.cos(c.bearing()) * r, z);

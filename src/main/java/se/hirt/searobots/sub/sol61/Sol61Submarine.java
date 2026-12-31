@@ -29,7 +29,7 @@ public final class Sol61Submarine implements SubmarineController {
         time = 0;
         lastShot = salvoStart = -1000;
         shotsInSalvo = patrolIndex = objectiveIndex = 0;
-        evadeUntil = 0;
+        evadeUntil = evadeHeading = 0;
         patrol = null;
         objectives = List.of();
     }
@@ -74,7 +74,7 @@ public final class Sol61Submarine implements SubmarineController {
             speed = distance > 2600 ? 12 : 8;
             if (time - salvoStart > 150) shotsInSalvo = 0;
             boolean fresh = target.activeAge < 12 || (target.age < 2 && target.uncertainty < 350);
-            boolean viable = fresh && distance > 300 && distance < 2900 && t < 185;
+            boolean viable = fresh && distance > 300 && distance < 3600 && t < 220;
             double bearing = Geometry.bearing(self, intercept);
             if (viable) {
                 out.publishFiringSolution(new FiringSolution(target.position.x(), target.position.y(),
@@ -111,9 +111,10 @@ public final class Sol61Submarine implements SubmarineController {
 
         SonarContact threat = null;
         for (SonarContact c : in.activeSonarReturns()) {
-            if (c.classification() != Classification.TORPEDO || !(c.range() > 0) || c.range() > 1000) continue;
+            if (c.classification() != Classification.TORPEDO || !(c.range() > 0) || c.range() > 2500) continue;
             // The newly ejected weapon is expected in the bow arc for the first seconds.
-            if (time - lastShot < 18 && Math.abs(Geometry.angle(c.bearing() - in.self().pose().heading())) < 0.9) continue;
+            if (time - lastShot < 18 && c.range() < 1000
+                    && Math.abs(Geometry.angle(c.bearing() - in.self().pose().heading())) < 0.9) continue;
             if (threat == null || c.range() < threat.range()) threat = c;
         }
         if (threat != null && time > evadeUntil) {
@@ -137,7 +138,8 @@ public final class Sol61Submarine implements SubmarineController {
         SonarContact best = null;
         double bestScore = Double.POSITIVE_INFINITY;
         for (SonarContact c : contacts) {
-            if (c.classification() == Classification.TORPEDO || c.estimatedSpeed() > 18) continue;
+            if (c.classification() == Classification.TORPEDO) continue;
+            if (c.estimatedSpeed() > 18 && (!c.isActive() || c.classification() == Classification.UNKNOWN)) continue;
             double score = c.classification() == Classification.UNKNOWN ? 500 : 0;
             if (target.valid && target.age < 60 && c.range() > 0) {
                 Vec3 p = new Vec3(self.x() + Math.sin(c.bearing()) * c.range(),

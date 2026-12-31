@@ -7,7 +7,7 @@ Controller: `se.hirt.searobots.sub.sol61.Sol61Submarine`
 
 Display name: **Sol 6.1** / sail code **S6**
 
-SeaRobots API and simulation engine: **0.1.4**
+SeaRobots API and simulation engine: **0.1.5**
 
 ```sh
 mvn test
@@ -26,8 +26,10 @@ and draw replays under `target/replays/`; open one with
 The submarine actively acquires contacts, filters ranged observations into bounded position
 and velocity estimates, and predicts a moving intercept. Recent active fixes take precedence
 over correlated, uncertain passive ranges. It fires salvos of up to four torpedoes, spaced
-1.2 seconds apart, when the estimated powered intercept fits the torpedo's endurance, then
-opens the range. Escape courses persist long enough to build speed. Ordered navigation
+1.2 seconds apart, within 3.6 km and a 220-second estimated intercept, then opens the range.
+Torpedo contacts within 2.5 km trigger an escape course that persists long enough to build
+speed. Following a launch, the bow-echo filter applies only inside 1 km, leaving farther
+weapon alerts active. Ordered navigation
 objectives are supported.
 
 Navigation combines public API terrain corridors with curved course projections, depth
@@ -39,6 +41,12 @@ motion and the launcher's last known state. After release it has no link to the 
 It associates its own sonar returns with the predicted hostile track, rejects likely launcher
 returns, follows terrain corridors, leads moving contacts, and uses fin commands below stall.
 Its 12 metre fuse balances hit probability and blast damage.
+Speed feedback restores thrust below 22.0 m/s and coasts above 22.01 m/s to extend endurance,
+with continuous power inside 250 metres.
+Beyond 1 km, smaller fin limits reduce cruise drag, with full rudder authority for sharp
+turns and full plane authority for terrain climbs. Full limits return inside 1 km.
+Close active fixes also estimate bounded vertical motion, adding up to six seconds of
+depth lead against diving or climbing targets.
 Lost contacts trigger a bounded search around the last predicted track.
 
 ## Clean-room boundary

@@ -8,6 +8,7 @@ final class ContactTrack {
     Vec3 position = Vec3.ZERO;
     Vec3 velocity = Vec3.ZERO;
     double age = 1e9, activeAge = 1e9, uncertainty = 10000;
+    double verticalSpeed;
     boolean valid;
     private double time, lastObservation = -1e9;
 
@@ -16,12 +17,15 @@ final class ContactTrack {
         age += dt;
         activeAge += dt;
         position = position.add(velocity.scale(dt));
+        position = new Vec3(position.x(), position.y(), position.z() + verticalSpeed * dt);
+        verticalSpeed *= Math.max(0, 1 - dt / 12);
         uncertainty += dt * 2;
     }
 
     void seed(Vec3 p, Vec3 v) {
         position = p;
         velocity = v;
+        verticalSpeed = 0;
         valid = true;
         age = activeAge = 0;
         uncertainty = 120;
@@ -43,6 +47,7 @@ final class ContactTrack {
         if (!valid || age > 90) {
             position = measurement;
             velocity = Vec3.ZERO;
+            verticalSpeed = 0;
             valid = true;
         } else {
             Vec3 residual = measurement.subtract(position);
@@ -51,6 +56,9 @@ final class ContactTrack {
             if (active && gap > 0.4 && gap < 30) {
                 double beta = terminal ? 0.16 : 0.10;
                 velocity = velocity.add(new Vec3(residual.x(), residual.y(), 0).scale(beta / gap));
+                if (terminal && gap < 3 && c.range() < 700) {
+                    verticalSpeed = Geometry.clamp(verticalSpeed + .10 * residual.z() / gap, -3, 3);
+                }
             }
         }
         if (Double.isFinite(c.estimatedHeading()) && c.estimatedSpeed() >= 0 && c.solutionQuality() > 0.35) {
